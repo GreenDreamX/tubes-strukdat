@@ -62,7 +62,7 @@ def sysCall_init():
         rack_pos = (3.0, 0.0)
 
     stack = StackLinkedList()
-    state = "EXPLORE"       # Mode: EXPLORE, TURNING, WAIT_PICKUP, BACKTRACK, STOP
+    state = "EXPLORE"       
     turn_dir = ""
     wait_timer = 0
     target_node = None
@@ -127,11 +127,9 @@ def sysCall_actuation():
     RADIUS_RACK   = 0.45
     BATAS_UTURN   = 2.10
 
-    # MODE 1: EKSPLORASI MENUJU RACK
     if state == "EXPLORE":
         sim.addDrawingObjectItem(path_hijau, [x, y, 0.05])
 
-        # 1. Cek apakah sudah sampai di RACK
         if math.hypot(rack_pos[0] - x, rack_pos[1] - y) <= RADIUS_RACK:
             print("\n==========================================")
             print("[SUKSES] Paket telah diambil!")
@@ -141,12 +139,10 @@ def sysCall_actuation():
             state = "WAIT_PICKUP"
             return
 
-        # 2. Catat koordinat ke Stack setiap berpindah 25 cm
         if math.hypot(x - last_x, y - last_y) >= 0.25:
             stack.push(x, y)
             last_x, last_y = x, y
 
-        # 3. Konfirmasi rintangan depan penuh (5 tick)
         depan_tertutup_penuh = (d_depan_kiri < BATAS_DEPAN) and (d_depan_kanan < BATAS_DEPAN)
         if depan_tertutup_penuh:
             blocked_ticks += 1
@@ -207,7 +203,6 @@ def sysCall_actuation():
                 print("[!] MEMULAI RTH (BACKTRACK) KE DOCK MENGGUNAKAN STACK (LIFO)...")
                 state = "BACKTRACK"
 
-    # MODE 2: BELOK
     elif state == "TURNING":
     
         yaw_sekarang = get_yaw()
@@ -232,7 +227,6 @@ def sysCall_actuation():
                 set_kecepatan(0, 0)
                 state = "EXPLORE"
 
-    # MODE 3: JEDA AMBIL PAKET SEBELUM PULANG
     elif state == "WAIT_PICKUP":
         set_kecepatan(0, 0)
         wait_timer -= 1
@@ -240,7 +234,6 @@ def sysCall_actuation():
             print("[INFO] Memulai RTH (Backtrack) kembali ke DOCK menggunakan Stack (LIFO)...")
             state = "BACKTRACK"
 
-    # MODE 4: RTH / BACKTRACK PULANG KE DOCK (GARIS MERAH)
     elif state == "BACKTRACK":
         sim.addDrawingObjectItem(path_merah, [x, y, 0.08])
 
@@ -276,7 +269,6 @@ def sysCall_actuation():
                 koreksi_halus = 0.75 * koreksi_halus + 0.25 * koreksi_target
                 set_kecepatan(1.5 - koreksi_halus, 1.5 + koreksi_halus)
 
-    # MODE 5: BERHENTI
     elif state == "STOP":
         set_kecepatan(0, 0)
 
